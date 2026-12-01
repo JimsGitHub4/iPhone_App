@@ -35,6 +35,30 @@ final class SafeCheckViewModel: ObservableObject {
     private var okWindowTask: Task<Void, Never>?
     private var strobeTask: Task<Void, Never>?
 
+    /// QA hook: if launched with SAFECHECK_PHASE=areYouOK (etc.), start on that
+    /// screen directly, so each screen can be tested without tapping through.
+    /// E.g. xcrun simctl launch booted com.jimsdigitaljourney.SafeCheck \
+    ///      --env SAFECHECK_PHASE=areYouOK
+    init() {
+        if let raw = ProcessInfo.processInfo.environment["SAFECHECK_PHASE"] {
+            switch raw {
+            case "areYouOK":
+                phase = .areYouOK
+                okWindowRemaining = okWindowSeconds
+            case "alerted":
+                phase = .alerted
+            case "countdown":
+                phase = .countingDown
+                secondsRemaining = 5
+            case "ready":
+                phase = .ready
+                selectedContacts = Array(Contact.dummyTestList.prefix(2))
+            default:
+                break
+            }
+        }
+    }
+
     // MARK: - Contact selection
 
     var canStart: Bool {
@@ -118,13 +142,19 @@ final class SafeCheckViewModel: ObservableObject {
     private func enterAreYouOK() {
         phase = .areYouOK
         okWindowRemaining = okWindowSeconds
-        // strobe repeatedly during the whole "Are you OK?" window
-        strobeTask = Task { [weak self] in
-            while let self, !Task.isCancelled {
-                await self.flashlight.strobe(onSeconds: 1, offSeconds: 2.5, cycles: 1,
-                                             cancelled: { self.phase != .areYouOK })
+        // Strobe repeatedly during the whole "Are you OK?" window.
+        // CRITICAL: only start the loop when the torch is available. On the
+        // simulator there is no camera, so strobe() returns immediately — a
+        // `while !isCancelled { await strobe() }` loop would then spin the
+        // MainActor without ever suspending and freeze the UI black.
+        if flashlight.isAvailable {
+            strobeTask = Task { [weak self] in
+                while let self, !Task.isCancelled {
+                    await self.flashlight.strobe(onSeconds: 1, offSeconds: 2.5, cycles: 1,
+                                                 cancelled: { self.phase != .areYouOK })
+                }
+                self?.flashlight.setOn(false)
             }
-            self?.flashlight.setOn(false)
         }
         okWindowTask = Task { [weak self] in
             while let self, self.phase == .areYouOK, self.okWindowRemaining > 0 {
