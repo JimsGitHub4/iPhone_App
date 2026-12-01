@@ -1,32 +1,37 @@
-# Xcode
+# macOS
+.DS_Store
+
+# Xcode per-developer state
 xcuserdata/
 *.xcuserstate
-*.xcscmblueprint
-*.xccheckout
+*.xcworkspace/xcuserdata/
+
+# Build output
 DerivedData/
 build/
+*.moved-aside
 *.hmap
 *.ipa
 *.dSYM.zip
 *.dSYM
 
 # Swift Package Manager
-.build/
 .swiftpm/
-Package.resolved
+.build/
 
-# macOS
-.DS_Store
-
-# Credentials & signing — never commit these
+# Credentials and signing — must never be tracked
 *.p8
 *.p12
 *.cer
 *.mobileprovision
 *.provisionprofile
 GoogleService-Info.plist
-Secrets.swift
-*.env
-.env.*
+Secrets.plist
+.env
 
-# Twilio / backend keys live in the server environment, not in the app bundle
+# Editors
+.vscode/
+.idea/
+
+# Scratch / experiment notes
+scratch/
