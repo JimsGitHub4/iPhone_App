@@ -15,6 +15,7 @@
 		945EA6DA31E46C6FB7BFF321 /* AreYouOKView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0190F8B3BD742E4DEA5D919C /* AreYouOKView.swift */; };
 		BC1FCD94D833CCA4BE9F89D0 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80EC11EB86B4AD35F0045C63 /* WelcomeView.swift */; };
 		C44B1EAD442358402AB712D4 /* AlertedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC26A1196FA7A1C0360AA87 /* AlertedView.swift */; };
+		C60A62FE0EDE080BEC0523B9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C7640864821AF03E7A4B6348 /* Assets.xcassets */; };
 		C8EB027E4D79492C043EB339 /* SafeCheckApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32FA66A1178CD664DDF14A2F /* SafeCheckApp.swift */; };
 		D31642C3DA9FB41797CB718A /* TurnedOffView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D01BEADF6F0749E3B188B0 /* TurnedOffView.swift */; };
 		DDD308219498D7443F4865BE /* CountdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67FFB9A5D28A9CECBA021E1C /* CountdownView.swift */; };
@@ -31,6 +32,7 @@
 		80EC11EB86B4AD35F0045C63 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		8DD8D09571E89D7F0135436A /* FlashlightController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashlightController.swift; sourceTree = "<group>"; };
 		9BC26A1196FA7A1C0360AA87 /* AlertedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertedView.swift; sourceTree = "<group>"; };
+		C7640864821AF03E7A4B6348 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C8D7A8C150F29B59ED093FF8 /* SafeCheck.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SafeCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF59D79C4DB5558C30BBD963 /* Contact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Contact.swift; sourceTree = "<group>"; };
 		DC3AEF0A8467F5B4047F42E8 /* ContactSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactSelectionView.swift; sourceTree = "<group>"; };
@@ -49,6 +51,7 @@
 		1F5FBEA196BAADA4BCDC0405 /* SafeCheck */ = {
 			isa = PBXGroup;
 			children = (
+				C7640864821AF03E7A4B6348 /* Assets.xcassets */,
 				32FA66A1178CD664DDF14A2F /* SafeCheckApp.swift */,
 				1CED025D18A74149D855E13E /* Models */,
 				B77A37DBCB5ECB3871C595B8 /* Services */,
@@ -113,6 +116,7 @@
 			buildConfigurationList = 798AD776EFD5A083F6D2C060 /* Build configuration list for PBXNativeTarget "SafeCheck" */;
 			buildPhases = (
 				9B3085CCE39981262991FCA4 /* Sources */,
+				C7B2F2905D8FD08AE6E5ED40 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -157,6 +161,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C7B2F2905D8FD08AE6E5ED40 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C60A62FE0EDE080BEC0523B9 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		9B3085CCE39981262991FCA4 /* Sources */ = {
