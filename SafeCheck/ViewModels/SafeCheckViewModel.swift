@@ -43,6 +43,13 @@ struct AppTheme {
     )
 }
 
+/// Three-way appearance selection.
+enum AppearanceMode: String, CaseIterable {
+    case dark
+    case light
+    case system
+}
+
 /// Drives the whole app: phases, the timeout countdown, the "Are you OK?" window,
 /// and the strobe-flash behaviour that accompanies each stage.
 @MainActor
@@ -50,14 +57,32 @@ final class SafeCheckViewModel: ObservableObject {
 
     @Published var phase: AppPhase = .welcome
 
-    // ---- Appearance ----
-    @Published var isDarkMode: Bool = true
+    // ---- Appearance (three-way) ----
+    @Published var appearance: AppearanceMode = .dark
 
-    /// Semantic colours for the current mode.
-    var theme: AppTheme { isDarkMode ? .dark : .light }
+    /// Latest resolved appearance of the phone itself (set from ContentView via
+    /// the system colorScheme) — used only when appearance == .system.
+    @Published var systemIsDark: Bool = true
 
-    func toggleDarkMode() {
-        isDarkMode.toggle()
+    /// True when the app should render dark.
+    var isDark: Bool {
+        switch appearance {
+        case .dark: return true
+        case .light: return false
+        case .system: return systemIsDark
+        }
+    }
+
+    /// Semantic colours for the currently-resolved appearance.
+    var theme: AppTheme { isDark ? .dark : .light }
+
+    /// Cycles the appearance: Dark -> Light -> System -> Dark.
+    func cycleAppearance() {
+        switch appearance {
+        case .dark: appearance = .light
+        case .light: appearance = .system
+        case .system: appearance = .dark
+        }
     }
 
     // ---- Contact selection ----
@@ -98,8 +123,9 @@ final class SafeCheckViewModel: ObservableObject {
                 break
             }
         }
-        if ProcessInfo.processInfo.environment["SAFECHECK_THEME"] == "light" {
-            isDarkMode = false
+        if let theme = ProcessInfo.processInfo.environment["SAFECHECK_THEME"],
+           let mode = AppearanceMode(rawValue: theme) {
+            appearance = mode
         }
     }
 

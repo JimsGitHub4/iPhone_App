@@ -8,7 +8,6 @@ struct SafeCheckApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(model)
-                .preferredColorScheme(.dark)
         }
     }
 }
