@@ -14,11 +14,11 @@ struct TurnedOffView: View {
 
             Text("SafeCheck is off")
                 .font(.title.bold())
-                .foregroundStyle(.white)
+                .foregroundStyle(model.theme.primaryText)
 
             Text("No alerts or notifications are active.")
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(model.theme.secondaryText)
 
             Spacer()
 
@@ -30,8 +30,7 @@ struct TurnedOffView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
+            .buttonStyle(SCButtonStyle(filled: true, theme: model.theme))
         }
         .padding(24)
     }

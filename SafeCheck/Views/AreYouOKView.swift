@@ -11,12 +11,12 @@ struct AreYouOKView: View {
 
             Text("Are you OK?")
                 .font(.system(size: 46, weight: .heavy))
-                .foregroundStyle(.red)
+                .foregroundStyle(model.theme.alertText)
                 .multilineTextAlignment(.center)
 
             Text("Reply within \(model.okWindowRemaining) seconds\nto stop the alert.")
                 .font(.title3)
-                .foregroundStyle(.red.opacity(0.9))
+                .foregroundStyle(model.theme.alertText.opacity(0.9))
                 .multilineTextAlignment(.center)
 
             Spacer()
@@ -29,8 +29,7 @@ struct AreYouOKView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 20)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
+            .buttonStyle(SCButtonStyle(filled: true, theme: model.theme))
             .padding(.horizontal, 24)
 
             Spacer()

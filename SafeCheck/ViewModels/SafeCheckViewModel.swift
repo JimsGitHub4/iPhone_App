@@ -12,12 +12,53 @@ enum AppPhase: Equatable {
     case turnedOff
 }
 
+/// Semantic colour tokens so every screen renders correctly in light and dark mode.
+struct AppTheme {
+    let background: Color
+    let card: Color
+    let primaryText: Color
+    let secondaryText: Color
+    let accent: Color
+    let accentFill: Color
+    let alertText: Color   // the red "Are you OK?" heading
+
+    static let dark = AppTheme(
+        background: Color(red: 0.05, green: 0.06, blue: 0.09),
+        card: Color(red: 1, green: 1, blue: 1).opacity(0.06),
+        primaryText: Color(red: 1, green: 1, blue: 1),
+        secondaryText: Color(red: 1, green: 1, blue: 1).opacity(0.82),
+        accent: Color(red: 0.20, green: 0.85, blue: 0.55),
+        accentFill: Color(red: 0.20, green: 0.85, blue: 0.55).opacity(0.18),
+        alertText: Color(red: 1, green: 0.18, blue: 0.18)
+    )
+
+    static let light = AppTheme(
+        background: Color(red: 0.96, green: 0.97, blue: 0.98),
+        card: Color(red: 0, green: 0, blue: 0).opacity(0.05),
+        primaryText: Color(red: 0.10, green: 0.12, blue: 0.16),
+        secondaryText: Color(red: 0.10, green: 0.12, blue: 0.16).opacity(0.72),
+        accent: Color(red: 0.05, green: 0.55, blue: 0.32),
+        accentFill: Color(red: 0.05, green: 0.55, blue: 0.32).opacity(0.12),
+        alertText: Color(red: 0.78, green: 0.05, blue: 0.05)
+    )
+}
+
 /// Drives the whole app: phases, the timeout countdown, the "Are you OK?" window,
 /// and the strobe-flash behaviour that accompanies each stage.
 @MainActor
 final class SafeCheckViewModel: ObservableObject {
 
     @Published var phase: AppPhase = .welcome
+
+    // ---- Appearance ----
+    @Published var isDarkMode: Bool = true
+
+    /// Semantic colours for the current mode.
+    var theme: AppTheme { isDarkMode ? .dark : .light }
+
+    func toggleDarkMode() {
+        isDarkMode.toggle()
+    }
 
     // ---- Contact selection ----
     @Published var selectedContacts: [Contact] = []
@@ -56,6 +97,9 @@ final class SafeCheckViewModel: ObservableObject {
             default:
                 break
             }
+        }
+        if ProcessInfo.processInfo.environment["SAFECHECK_THEME"] == "light" {
+            isDarkMode = false
         }
     }
 

@@ -9,19 +9,19 @@ struct CountdownView: View {
             Spacer()
             Text("Check-In Active")
                 .font(.title2.bold())
-                .foregroundStyle(.white)
+                .foregroundStyle(model.theme.primaryText)
             Text("Keep going — you're doing fine.")
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(model.theme.secondaryText)
 
             Text("\(max(model.secondsRemaining, 0))")
                 .font(.system(size: 84, weight: .heavy, design: .rounded))
-                .foregroundStyle(.green)
+                .foregroundStyle(model.theme.accent)
                 .contentTransition(.numericText())
 
             Text("seconds until I'm asked if I'm OK")
                 .font(.caption)
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(model.theme.secondaryText)
 
             Spacer()
         }

@@ -12,6 +12,7 @@
 		21508748B0DD18AA34C397D6 /* ReadyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02D0A0E7CFD413308F12EB92 /* ReadyView.swift */; };
 		5A669CA1E07F76C829360E14 /* ContactSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3AEF0A8467F5B4047F42E8 /* ContactSelectionView.swift */; };
 		77D8416B25B9E00C727B2102 /* FlashlightController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DD8D09571E89D7F0135436A /* FlashlightController.swift */; };
+		8B83DC36223E385DE5E55C11 /* SCButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76C0B37E5444FA2E7C7237AB /* SCButtonStyle.swift */; };
 		945EA6DA31E46C6FB7BFF321 /* AreYouOKView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0190F8B3BD742E4DEA5D919C /* AreYouOKView.swift */; };
 		BC1FCD94D833CCA4BE9F89D0 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80EC11EB86B4AD35F0045C63 /* WelcomeView.swift */; };
 		C44B1EAD442358402AB712D4 /* AlertedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC26A1196FA7A1C0360AA87 /* AlertedView.swift */; };
@@ -29,6 +30,7 @@
 		10D01BEADF6F0749E3B188B0 /* TurnedOffView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnedOffView.swift; sourceTree = "<group>"; };
 		32FA66A1178CD664DDF14A2F /* SafeCheckApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeCheckApp.swift; sourceTree = "<group>"; };
 		67FFB9A5D28A9CECBA021E1C /* CountdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownView.swift; sourceTree = "<group>"; };
+		76C0B37E5444FA2E7C7237AB /* SCButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SCButtonStyle.swift; sourceTree = "<group>"; };
 		80EC11EB86B4AD35F0045C63 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		8DD8D09571E89D7F0135436A /* FlashlightController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashlightController.swift; sourceTree = "<group>"; };
 		9BC26A1196FA7A1C0360AA87 /* AlertedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertedView.swift; sourceTree = "<group>"; };
@@ -102,6 +104,7 @@
 				EE890339EEA1C3414C5691E7 /* ContentView.swift */,
 				67FFB9A5D28A9CECBA021E1C /* CountdownView.swift */,
 				02D0A0E7CFD413308F12EB92 /* ReadyView.swift */,
+				76C0B37E5444FA2E7C7237AB /* SCButtonStyle.swift */,
 				10D01BEADF6F0749E3B188B0 /* TurnedOffView.swift */,
 				80EC11EB86B4AD35F0045C63 /* WelcomeView.swift */,
 			);
@@ -186,6 +189,7 @@
 				DDD308219498D7443F4865BE /* CountdownView.swift in Sources */,
 				77D8416B25B9E00C727B2102 /* FlashlightController.swift in Sources */,
 				21508748B0DD18AA34C397D6 /* ReadyView.swift in Sources */,
+				8B83DC36223E385DE5E55C11 /* SCButtonStyle.swift in Sources */,
 				C8EB027E4D79492C043EB339 /* SafeCheckApp.swift in Sources */,
 				069FC852F0BBC733DECDF66C /* SafeCheckViewModel.swift in Sources */,
 				D31642C3DA9FB41797CB718A /* TurnedOffView.swift in Sources */,

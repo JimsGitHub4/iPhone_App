@@ -8,11 +8,11 @@ struct ReadyView: View {
         VStack(spacing: 20) {
             Text("Ready")
                 .font(.largeTitle.bold())
-                .foregroundStyle(.white)
+                .foregroundStyle(model.theme.primaryText)
 
             Text("Contacts: " + model.selectedContacts.map(\.name).joined(separator: ", "))
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(model.theme.secondaryText)
                 .multilineTextAlignment(.center)
 
             Spacer()
@@ -21,21 +21,21 @@ struct ReadyView: View {
             VStack(spacing: 8) {
                 Text("Check-in timeout: \(Int(model.timeoutSeconds))s")
                     .font(.title3.bold())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(model.theme.primaryText)
                 Text("Starts when you press \"Start Check-In\".")
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(model.theme.secondaryText)
                 Slider(value: $model.timeoutSeconds, in: 10...60, step: 1)
-                    .tint(.green)
+                    .tint(model.theme.accent)
                 HStack {
-                    Text("10s").foregroundStyle(.white.opacity(0.6))
+                    Text("10s").foregroundStyle(model.theme.secondaryText)
                     Spacer()
-                    Text("60s").foregroundStyle(.white.opacity(0.6))
+                    Text("60s").foregroundStyle(model.theme.secondaryText)
                 }
                 .font(.caption2)
             }
             .padding()
-            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.06)))
+            .background(RoundedRectangle(cornerRadius: 16).fill(model.theme.card))
 
             // ---- Manual strobe test ----
             Button {
@@ -46,8 +46,7 @@ struct ReadyView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
             }
-            .buttonStyle(.bordered)
-            .tint(.yellow)
+            .buttonStyle(SCButtonStyle(filled: false, theme: model.theme))
 
             // ---- Start ----
             Button {
@@ -58,17 +57,16 @@ struct ReadyView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
+            .buttonStyle(SCButtonStyle(filled: true, theme: model.theme))
 
-            Button(role: .destructive) {
+            Button {
                 model.turnOff()
             } label: {
                 Text("Turn Off App")
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(SCButtonStyle(filled: false, theme: model.theme))
         }
         .padding(20)
     }

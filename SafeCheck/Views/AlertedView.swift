@@ -15,14 +15,14 @@ struct AlertedView: View {
 
             Text("No reply received")
                 .font(.title.bold())
-                .foregroundStyle(.white)
+                .foregroundStyle(model.theme.primaryText)
 
             Text("Your selected contact\(model.selectedContacts.count == 1 ? "" : "s") "
                  + (model.selectedContacts.count == 1 ? "will be" : "will each be")
                  + " notified to check in on you.")
                 .font(.title3)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(model.theme.secondaryText)
 
             Text(model.selectedContacts.map(\.name).joined(separator: ", "))
                 .font(.headline)
@@ -38,8 +38,7 @@ struct AlertedView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.orange)
+            .buttonStyle(SCButtonStyle(filled: true, theme: model.theme))
         }
         .padding(24)
     }

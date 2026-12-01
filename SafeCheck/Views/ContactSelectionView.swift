@@ -9,16 +9,16 @@ struct ContactSelectionView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Choose who to notify")
                 .font(.title.bold())
-                .foregroundStyle(.white)
+                .foregroundStyle(model.theme.primaryText)
 
             Text("Select 1–3 people from your contacts. If you don't reply to a "
                  + "check-in alert, they'll be asked to check in on you.")
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(model.theme.secondaryText)
 
             Text("\(model.selectedContacts.count) of 3 selected")
                 .font(.callout)
-                .foregroundStyle(model.canStart ? .green : .orange)
+                .foregroundStyle(model.canStart ? model.theme.accent : .orange)
 
             ScrollView {
                 VStack(spacing: 10) {
@@ -33,13 +33,12 @@ struct ContactSelectionView: View {
 
             HStack {
                 Button("Back") { model.cancelToWelcome() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SCButtonStyle(filled: false, theme: model.theme))
 
                 Spacer()
 
                 Button("Continue") { model.proceedToReady() }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.green)
+                    .buttonStyle(SCButtonStyle(filled: true, theme: model.theme))
                     .disabled(!model.canStart)
             }
         }
@@ -49,6 +48,7 @@ struct ContactSelectionView: View {
 
 /// A single selectable contact row.
 struct ContactRow: View {
+    @EnvironmentObject var model: SafeCheckViewModel
     let contact: Contact
     let selected: Bool
     let action: () -> Void
@@ -57,17 +57,17 @@ struct ContactRow: View {
         Button(action: action) {
             HStack {
                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(selected ? .green : .white.opacity(0.6))
+                    .foregroundStyle(selected ? model.theme.accent : model.theme.secondaryText)
                 VStack(alignment: .leading) {
-                    Text(contact.name).font(.headline).foregroundStyle(.white)
-                    Text(contact.relationship).font(.caption).foregroundStyle(.white.opacity(0.7))
+                    Text(contact.name).font(.headline).foregroundStyle(model.theme.primaryText)
+                    Text(contact.relationship).font(.caption).foregroundStyle(model.theme.secondaryText)
                 }
                 Spacer()
             }
             .padding(14)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(selected ? Color.green.opacity(0.18) : Color.white.opacity(0.06))
+                    .fill(selected ? model.theme.accentFill : model.theme.card)
             )
         }
         .buttonStyle(.plain)
