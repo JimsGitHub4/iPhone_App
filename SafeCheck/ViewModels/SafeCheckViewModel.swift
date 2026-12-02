@@ -156,8 +156,12 @@ final class SafeCheckViewModel: ObservableObject {
         (1...3).contains(selectedContacts.count)
     }
 
+    /// Toggle one contact on/off. Selection is keyed by the contact's unique
+    /// `id`, never by comparing the whole struct — so two contacts that happen
+    /// to share a name/number still select independently, and re-fetched
+    /// contact objects behave identically. Allows 1, 2, or 3 selections.
     func toggleContact(_ contact: Contact) {
-        if let idx = selectedContacts.firstIndex(of: contact) {
+        if let idx = selectedContacts.firstIndex(where: { $0.id == contact.id }) {
             selectedContacts.remove(at: idx)
         } else if selectedContacts.count < 3 {
             selectedContacts.append(contact)
@@ -165,7 +169,7 @@ final class SafeCheckViewModel: ObservableObject {
     }
 
     func isSelected(_ contact: Contact) -> Bool {
-        selectedContacts.contains(contact)
+        selectedContacts.contains { $0.id == contact.id }
     }
 
     /// Called when the picker appears. Refreshes permission and loads contacts.
