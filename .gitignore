@@ -38,3 +38,5 @@ scratch/
 
 # Loose office documents (not part of the app)
 *.odt
+SafeCjecl/
+.~lock.*
