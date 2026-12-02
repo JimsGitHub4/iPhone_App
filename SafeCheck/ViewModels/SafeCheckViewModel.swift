@@ -50,6 +50,13 @@ enum AppearanceMode: String, CaseIterable {
     case system
 }
 
+/// How we're allowed to read the user's contacts.
+enum ContactsPermission {
+    case notDetermined
+    case authorized
+    case denied
+}
+
 /// Drives the whole app: phases, the timeout countdown, the "Are you OK?" window,
 /// and the strobe-flash behaviour that accompanies each stage.
 @MainActor
@@ -131,6 +138,20 @@ final class SafeCheckViewModel: ObservableObject {
 
     // MARK: - Contact selection
 
+    /// Real contacts loaded after permission is granted.
+    @Published var realContacts: [Contact] = []
+    /// Whether we can read contacts, and what to show in the picker.
+    @Published var contactsPermission: ContactsPermission = .notDetermined
+
+    /// List the picker shows — the loaded real contacts by default,
+    /// falling back to the dummy test list if permission is denied.
+    var pickerContacts: [Contact] {
+        contactsPermission == .authorized ? realContacts : Contact.dummyTestList
+    }
+
+    /// The contacts framework service.
+    private var contactsService = ContactsService()
+
     var canStart: Bool {
         (1...3).contains(selectedContacts.count)
     }
@@ -145,6 +166,27 @@ final class SafeCheckViewModel: ObservableObject {
 
     func isSelected(_ contact: Contact) -> Bool {
         selectedContacts.contains(contact)
+    }
+
+    /// Called when the picker appears. Refreshes permission and loads contacts.
+    func prepareContacts() async {
+        contactsPermission = contactsService.permission
+        if contactsPermission == .authorized {
+            await loadRealContacts()
+        }
+    }
+
+    /// Re-request permission (e.g. after the user returns from Settings).
+    func requestContactsPermission() async {
+        let granted = await contactsService.requestPermission()
+        contactsPermission = granted ? .authorized : .denied
+        if granted {
+            await loadRealContacts()
+        }
+    }
+
+    private func loadRealContacts() async {
+        realContacts = await contactsService.fetchContacts()
     }
 
     // MARK: - Navigation
