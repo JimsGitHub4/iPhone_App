@@ -35,3 +35,6 @@ Secrets.plist
 
 # Scratch / experiment notes
 scratch/
+
+# Loose office documents (not part of the app)
+*.odt
