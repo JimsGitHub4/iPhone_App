@@ -193,9 +193,13 @@ final class SafeCheckViewModel: ObservableObject {
     }
 
     /// Re-request permission (e.g. after the user returns from Settings).
+    /// IMPORTANT: re-read the REAL status after the dialog. iOS "Not Now"
+    /// returns not-granted but leaves the status .notDetermined (ask again
+    /// later) — only "Don't Allow" makes it .denied. Treating every
+    /// not-granted as .denied broke the flow when the user tapped "Not Now".
     func requestContactsPermission() async {
         let granted = await contactsService.requestPermission()
-        contactsPermission = granted ? .authorized : .denied
+        contactsPermission = contactsService.permission
         if granted {
             await loadRealContacts()
         }
