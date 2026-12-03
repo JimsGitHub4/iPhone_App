@@ -7,6 +7,7 @@ struct ContactSelectionView: View {
     @EnvironmentObject var model: SafeCheckViewModel
     @State private var searchText = ""
     @State private var isLoading = true
+    @FocusState private var searchFocused: Bool
 
     private var filteredContacts: [Contact] {
         let source = model.pickerContacts
@@ -29,6 +30,7 @@ struct ContactSelectionView: View {
                 .font(.callout)
                 .foregroundStyle(model.canStart ? model.theme.accent : .orange)
 
+            replacementBanner
             permissionBanner
 
             if model.contactsPermission == .notDetermined && !isLoading {
@@ -50,6 +52,19 @@ struct ContactSelectionView: View {
         }
         .padding(20)
         .task { await model.prepareContacts(); isLoading = false }
+    }
+
+    /// Brief confirmation when a full (3-person) selection auto-replaces a contact.
+    @ViewBuilder private var replacementBanner: some View {
+        if let message = model.replacementMessage {
+            Label(message, systemImage: "arrow.triangle.2.circlepath")
+                .font(.caption)
+                .foregroundStyle(model.theme.accent)
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 8).fill(model.theme.accentFill))
+                .transition(.opacity)
+        }
     }
 
     /// A prompt shown when contacts can't be read (denied) or are loading.
@@ -95,15 +110,36 @@ struct ContactSelectionView: View {
             searchField
             ScrollView {
                 VStack(spacing: 10) {
-                    ForEach(filteredContacts) { contact in
-                        ContactRow(contact: contact,
-                                   selected: model.isSelected(contact)) {
-                            model.toggleContact(contact)
+                    if filteredContacts.isEmpty {
+                        noMatchesView
+                    } else {
+                        ForEach(filteredContacts) { contact in
+                            ContactRow(contact: contact,
+                                       selected: model.isSelected(contact)) {
+                                model.toggleContact(contact)
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    /// Shown when a search finds no matching contacts.
+    private var noMatchesView: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "person.crop.circle.badge.questionmark")
+                .font(.title2)
+                .foregroundStyle(model.theme.secondaryText)
+            Text("No contacts match \"\(searchText)\"")
+                .font(.subheadline)
+                .foregroundStyle(model.theme.secondaryText)
+            Text("Try a different name, or clear the search.")
+                .font(.caption)
+                .foregroundStyle(model.theme.secondaryText)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 30)
     }
 
     private var searchField: some View {
@@ -113,8 +149,14 @@ struct ContactSelectionView: View {
             TextField("Search contacts", text: $searchText)
                 .foregroundStyle(model.theme.primaryText)
                 .autocorrectionDisabled()
+                .focused($searchFocused)
+                .submitLabel(.done)
+                .onSubmit { searchFocused = false }   // return key dismisses keyboard
             if !searchText.isEmpty {
-                Button { searchText = "" } label: {
+                Button {
+                    searchText = ""
+                    searchFocused = false
+                } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(model.theme.secondaryText)
                 }

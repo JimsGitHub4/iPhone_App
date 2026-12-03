@@ -160,13 +160,25 @@ final class SafeCheckViewModel: ObservableObject {
     /// `id`, never by comparing the whole struct — so two contacts that happen
     /// to share a name/number still select independently, and re-fetched
     /// contact objects behave identically. Allows 1, 2, or 3 selections.
+    /// When 3 are already selected and a NEW contact is tapped, the oldest
+    /// selection is automatically replaced (option #1) with a confirmation.
     func toggleContact(_ contact: Contact) {
         if let idx = selectedContacts.firstIndex(where: { $0.id == contact.id }) {
             selectedContacts.remove(at: idx)
+            replacementMessage = nil
         } else if selectedContacts.count < 3 {
             selectedContacts.append(contact)
+            replacementMessage = nil
+        } else {
+            // Full (3 selected): replace the oldest with the new one.
+            let replaced = selectedContacts.removeFirst()
+            selectedContacts.append(contact)
+            replacementMessage = "Replaced \(replaced.name) with \(contact.name)"
         }
     }
+
+    /// Brief confirmation shown when a full selection auto-replaces a contact.
+    @Published var replacementMessage: String?
 
     func isSelected(_ contact: Contact) -> Bool {
         selectedContacts.contains { $0.id == contact.id }
