@@ -1,19 +1,12 @@
 import SwiftUI
 
 /// Choose 1–3 contacts who should be notified if a check-in times out.
-/// Loads the user's real iPhone contacts; falls back to a dummy test list
-/// only if the user denies permission.
+/// Shows the user's real iPhone contacts with a radio-style button beside
+/// each name (and its phone number). No search field — the list is the one
+/// and only way to select. Up to 3 selections; a 4th auto-replaces the oldest.
 struct ContactSelectionView: View {
     @EnvironmentObject var model: SafeCheckViewModel
-    @State private var searchText = ""
     @State private var isLoading = true
-    @FocusState private var searchFocused: Bool
-
-    private var filteredContacts: [Contact] {
-        let source = model.pickerContacts
-        guard !searchText.isEmpty else { return source }
-        return source.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -33,9 +26,12 @@ struct ContactSelectionView: View {
             replacementBanner
             permissionBanner
 
-            if model.contactsPermission == .notDetermined && !isLoading {
+            switch model.contactsPermission {
+            case .notDetermined:
                 requestAccessButton
-            } else {
+            case .denied:
+                deniedView
+            case .authorized:
                 contactList
             }
 
@@ -67,23 +63,13 @@ struct ContactSelectionView: View {
         }
     }
 
-    /// A prompt shown when contacts can't be read (denied) or are loading.
+    /// A prompt shown while contacts are loading.
     @ViewBuilder private var permissionBanner: some View {
-        switch model.contactsPermission {
-        case .denied:
-            Label("Contacts permission is off. Tap below, then allow access in Settings.",
-                  systemImage: "info.circle")
-                .font(.caption)
-                .foregroundStyle(.orange)
-        case .authorized:
-            if isLoading {
-                HStack(spacing: 8) {
-                    ProgressView()
-                    Text("Loading contacts…").font(.caption).foregroundStyle(model.theme.secondaryText)
-                }
+        if model.contactsPermission == .authorized && isLoading {
+            HStack(spacing: 8) {
+                ProgressView()
+                Text("Loading contacts…").font(.caption).foregroundStyle(model.theme.secondaryText)
             }
-        case .notDetermined:
-            EmptyView()
         }
     }
 
@@ -104,71 +90,47 @@ struct ContactSelectionView: View {
         .buttonStyle(SCButtonStyle(filled: true, theme: model.theme))
     }
 
-    /// The scrollable, searchable toggle list.
+    /// Shown when the user denied contacts access — offers to open Settings.
+    private var deniedView: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "person.crop.circle.badge.xmark")
+                .font(.title2)
+                .foregroundStyle(.orange)
+            Text("Contacts access is off.")
+                .font(.headline)
+                .foregroundStyle(model.theme.primaryText)
+            Text("To choose who to notify, allow SafeCheck to read your contacts "
+                 + "in Settings, then come back here.")
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(model.theme.secondaryText)
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+            .buttonStyle(SCButtonStyle(filled: true, theme: model.theme))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 24)
+    }
+
+    /// The scrollable list of real contacts with radio-style selection.
     private var contactList: some View {
-        VStack(spacing: 8) {
-            searchField
-            ScrollView {
-                VStack(spacing: 10) {
-                    if filteredContacts.isEmpty {
-                        noMatchesView
-                    } else {
-                        ForEach(filteredContacts) { contact in
-                            ContactRow(contact: contact,
-                                       selected: model.isSelected(contact)) {
-                                model.toggleContact(contact)
-                            }
-                        }
+        ScrollView {
+            VStack(spacing: 10) {
+                ForEach(model.realContacts) { contact in
+                    ContactRow(contact: contact,
+                               selected: model.isSelected(contact)) {
+                        model.toggleContact(contact)
                     }
                 }
             }
         }
     }
-
-    /// Shown when a search finds no matching contacts.
-    private var noMatchesView: some View {
-        VStack(spacing: 6) {
-            Image(systemName: "person.crop.circle.badge.questionmark")
-                .font(.title2)
-                .foregroundStyle(model.theme.secondaryText)
-            Text("No contacts match \"\(searchText)\"")
-                .font(.subheadline)
-                .foregroundStyle(model.theme.secondaryText)
-            Text("Try a different name, or clear the search.")
-                .font(.caption)
-                .foregroundStyle(model.theme.secondaryText)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 30)
-    }
-
-    private var searchField: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(model.theme.secondaryText)
-            TextField("Search contacts", text: $searchText)
-                .foregroundStyle(model.theme.primaryText)
-                .autocorrectionDisabled()
-                .focused($searchFocused)
-                .submitLabel(.done)
-                .onSubmit { searchFocused = false }   // return key dismisses keyboard
-            if !searchText.isEmpty {
-                Button {
-                    searchText = ""
-                    searchFocused = false
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(model.theme.secondaryText)
-                }
-            }
-        }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 10).fill(model.theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(model.theme.secondaryText.opacity(0.4)))
-    }
 }
 
-/// A single selectable contact row.
+/// A single selectable contact row — radio-style button, name, and phone number.
 struct ContactRow: View {
     @EnvironmentObject var model: SafeCheckViewModel
     let contact: Contact
@@ -179,8 +141,9 @@ struct ContactRow: View {
         Button(action: action) {
             HStack {
                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
+                    .font(.title3)
                     .foregroundStyle(selected ? model.theme.accent : model.theme.secondaryText)
-                VStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(contact.name).font(.headline).foregroundStyle(model.theme.primaryText)
                     Text(contact.relationship).font(.caption).foregroundStyle(model.theme.secondaryText)
                 }
