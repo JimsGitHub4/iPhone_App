@@ -15,22 +15,41 @@ final class ContactsService {
     }
 
     /// SafeCheck's simplified permission value, derived from the OS status.
+    /// iOS 18+ can return `.limited` (user chose "Select Contacts" instead of
+    /// "Share All"): the app CAN read contacts, but only the chosen subset.
+    /// Treat it as having access so the flow never breaks — the guidance
+    /// message steers users toward full ("Share All") access instead.
     var permission: ContactsPermission {
-        switch authorizationStatus {
+        let status = authorizationStatus
+        switch status {
         case .authorized: return .authorized
         case .denied, .restricted: return .denied
-        default: return .notDetermined
+        default:
+            if #available(iOS 18.0, *) {
+                if status == .limited { return .limited }
+            }
+            return .notDetermined
         }
     }
 
-    /// True when the user has already granted (or cannot change) access.
+    /// True when the app can read at least some contacts (full or limited).
     var hasPermission: Bool {
-        authorizationStatus == .authorized
+        if authorizationStatus == .authorized { return true }
+        if #available(iOS 18.0, *) {
+            return authorizationStatus == .limited
+        }
+        return false
     }
 
-    /// Requests permission; returns true only if granted.
+    /// Requests permission. Returns true for both full (authorized) and
+    /// limited (selected-contacts) access — either lets the app read contact
+    /// names; limiting simply narrows which ones.
     func requestPermission() async -> Bool {
-        guard authorizationStatus != .authorized else { return true }
+        switch authorizationStatus {
+        case .authorized: return true
+        default: break
+        }
+        if #available(iOS 18.0, *), authorizationStatus == .limited { return true }
         do {
             return try await store.requestAccess(for: .contacts)
         } catch {

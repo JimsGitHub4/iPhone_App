@@ -53,7 +53,8 @@ enum AppearanceMode: String, CaseIterable {
 /// How we're allowed to read the user's contacts.
 enum ContactsPermission {
     case notDetermined
-    case authorized
+    case authorized      // full access
+    case limited         // iOS 18+: only selected contacts shared
     case denied
 }
 
@@ -143,10 +144,12 @@ final class SafeCheckViewModel: ObservableObject {
     /// Whether we can read contacts, and what to show in the picker.
     @Published var contactsPermission: ContactsPermission = .notDetermined
 
-    /// List the picker shows — the loaded real contacts by default,
-    /// falling back to the dummy test list if permission is denied.
+    /// List the picker shows — the loaded real contacts when we have any
+    /// access (full or iOS 18 limited), falling back to the dummy test list
+    /// only when permission is not granted.
     var pickerContacts: [Contact] {
-        contactsPermission == .authorized ? realContacts : Contact.dummyTestList
+        (contactsPermission == .authorized || contactsPermission == .limited)
+            ? realContacts : Contact.dummyTestList
     }
 
     /// The contacts framework service.
@@ -185,9 +188,10 @@ final class SafeCheckViewModel: ObservableObject {
     }
 
     /// Called when the picker appears. Refreshes permission and loads contacts.
+    /// Both full (authorized) and iOS 18 limited access let us read names.
     func prepareContacts() async {
         contactsPermission = contactsService.permission
-        if contactsPermission == .authorized {
+        if contactsPermission == .authorized || contactsPermission == .limited {
             await loadRealContacts()
         }
     }
@@ -195,8 +199,8 @@ final class SafeCheckViewModel: ObservableObject {
     /// Re-request permission (e.g. after the user returns from Settings).
     /// IMPORTANT: re-read the REAL status after the dialog. iOS "Not Now"
     /// returns not-granted but leaves the status .notDetermined (ask again
-    /// later) — only "Don't Allow" makes it .denied. Treating every
-    /// not-granted as .denied broke the flow when the user tapped "Not Now".
+    /// later) — only "Don't Allow" makes it .denied. iOS 18's "Select
+    /// Contacts" flow returns .limited, which we treat as having access.
     func requestContactsPermission() async {
         let granted = await contactsService.requestPermission()
         contactsPermission = contactsService.permission

@@ -28,11 +28,15 @@ struct ContactSelectionView: View {
 
             switch model.contactsPermission {
             case .notDetermined:
+                shareAllGuidance      // explain Apple's prompt BEFORE asking
                 requestAccessButton
-            case .denied:
-                deniedView
+            case .limited:
+                limitedNotice         // picked "Select Contacts" — nudge to expand
+                contactList
             case .authorized:
                 contactList
+            case .denied:
+                deniedView
             }
 
             HStack {
@@ -65,12 +69,57 @@ struct ContactSelectionView: View {
 
     /// A prompt shown while contacts are loading.
     @ViewBuilder private var permissionBanner: some View {
-        if model.contactsPermission == .authorized && isLoading {
+        if (model.contactsPermission == .authorized
+            || model.contactsPermission == .limited) && isLoading {
             HStack(spacing: 8) {
                 ProgressView()
                 Text("Loading contacts…").font(.caption).foregroundStyle(model.theme.secondaryText)
             }
         }
+    }
+
+    /// Shown right before we trigger Apple's permission prompt, so the user
+    /// knows to pick "Share All Contacts" (full access to everyone).
+    private var shareAllGuidance: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Why SafeCheck asks about contacts", systemImage: "person.crop.circle.badge.checkmark")
+                .font(.headline)
+                .foregroundStyle(model.theme.primaryText)
+            Text("When the iPhone asks how to share your contacts, choose "
+                 + "“Allow” then “Share All Contacts.” That way you can pick "
+                 + "any of your contacts to be notified.")
+                .font(.subheadline)
+                .foregroundStyle(model.theme.secondaryText)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12).fill(model.theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(model.theme.accent.opacity(0.5), lineWidth: 1))
+    }
+
+    /// Shown when the user chose "Select Contacts" (iOS 18 limited access).
+    /// Only the chosen subset is visible; offer a path to expand to all.
+    private var limitedNotice: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Showing only the contacts you shared", systemImage: "info.circle")
+                .font(.headline)
+                .foregroundStyle(.orange)
+            Text("You chose “Select Contacts,” so only those people appear here. "
+                 + "To be able to pick from all your contacts, open Settings "
+                 + "and allow full access, then come back.")
+                .font(.subheadline)
+                .foregroundStyle(model.theme.secondaryText)
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+            .buttonStyle(SCButtonStyle(filled: false, theme: model.theme))
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12).fill(model.theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.orange.opacity(0.6), lineWidth: 1))
     }
 
     /// Button that prompts the user to grant contact access.
