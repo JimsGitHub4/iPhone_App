@@ -10,13 +10,13 @@ struct WelcomeView: View {
 
             Image(systemName: "checkmark.shield.fill")
                 .font(.system(size: 72))
-                .foregroundStyle(model.theme.accent)
+                .foregroundStyle(Color(red: 0.16, green: 0.51, blue: 0.92)) // SafeCheck blue
 
             Text("SafeCheck")
                 .font(.system(size: 44, weight: .heavy))
                 .foregroundStyle(model.theme.primaryText)
 
-            Text("A reassuring check-in companion.\nStay connected — and stay safe.")
+            Text("A reassuring check-in companion.")
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(model.theme.secondaryText)
