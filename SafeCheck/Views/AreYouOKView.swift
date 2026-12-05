@@ -4,7 +4,6 @@ import SwiftUI
 /// The user can confirm "I'm OK" by:
 ///   - tapping the visible "I'm OK" button,
 ///   - tapping anywhere on the screen,
-///   - pressing Volume Up or Volume Down,
 ///   - picking the phone up (motion),
 ///   - or (on return from Home) simply coming back to the app.
 struct AreYouOKView: View {
@@ -39,7 +38,7 @@ struct AreYouOKView: View {
                     .foregroundStyle(model.theme.alertText.opacity(0.9))
                     .multilineTextAlignment(.center)
 
-                Text("Tap anywhere, press a volume button,\nor just come back to the app.")
+                Text("Tap anywhere, pick up the phone,\nor just come back to the app.")
                     .font(.subheadline)
                     .foregroundStyle(model.theme.secondaryText)
                     .multilineTextAlignment(.center)

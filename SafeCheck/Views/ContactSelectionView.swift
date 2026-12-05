@@ -26,9 +26,15 @@ struct ContactSelectionView: View {
             replacementBanner
             permissionBanner
 
+            // "Why SafeCheck asks" — shows on first load (permission not yet
+            // decided) and again after the user has continued / restarted.
+            // Auto-dismisses after 30s; Next/Back lets the user pace it.
+            if model.shouldShowShareGuidance {
+                shareAllGuidance
+            }
+
             switch model.contactsPermission {
             case .notDetermined:
-                shareAllGuidance      // explain Apple's prompt BEFORE asking
                 requestAccessButton
             case .limited:
                 limitedNotice         // picked "Select Contacts" — nudge to expand
@@ -78,23 +84,19 @@ struct ContactSelectionView: View {
         }
     }
 
-    /// Shown right before we trigger Apple's permission prompt, so the user
-    /// knows to pick "Share All Contacts" (full access to everyone).
+    /// "Why SafeCheck asks" — a carousel of short messages explaining Apple's
+    /// permission prompt. Shows on first load and again after the user has
+    /// continued / restarted. Auto-dismisses after 30 seconds; Next/Back lets
+    /// the user pace through it, and it frees the screen space when dismissed.
     private var shareAllGuidance: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Why SafeCheck asks about contacts", systemImage: "person.crop.circle.badge.checkmark")
-                .font(.headline)
-                .foregroundStyle(model.theme.primaryText)
-            Text("When the iPhone asks how to share your contacts, choose "
-                 + "“Allow” then “Share All Contacts.” That way you can pick "
-                 + "any of your contacts to be notified.")
-                .font(.subheadline)
-                .foregroundStyle(model.theme.secondaryText)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(model.theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(model.theme.accent.opacity(0.5), lineWidth: 1))
+        MessageCarouselView(
+            messages: [
+                "When the iPhone asks how to share your contacts, choose “Allow” then “Share All Contacts.” That way you can pick any of your contacts to be notified.",
+                "You can change who to notify anytime — just come back to this screen and pick different contacts."
+            ],
+            autoAdvanceSeconds: nil,      // manual stepping only
+            autoDismissSeconds: 30        // frees the space after 30s
+        )
     }
 
     /// Shown when the user chose "Select Contacts" (iOS 18 limited access).

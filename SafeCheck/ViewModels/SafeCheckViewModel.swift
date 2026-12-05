@@ -117,6 +117,21 @@ final class SafeCheckViewModel: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: "hasSeenOKGuidance") }
     }
 
+    /// Whether the user has tapped Continue at least once. Drives the
+    /// "Why SafeCheck asks" notice: it shows on first load (permission not
+    /// determined) and again after the user has continued (and after restart).
+    var hasContinuedOnce: Bool {
+        get { UserDefaults.standard.bool(forKey: "hasContinuedOnce") }
+        set { UserDefaults.standard.set(newValue, forKey: "hasContinuedOnce") }
+    }
+
+    /// True when the "Why SafeCheck asks" notice should be visible:
+    /// first-time (permission not yet decided) or after the user has
+    /// continued at least once (covers contact changes + app restarts).
+    var shouldShowShareGuidance: Bool {
+        contactsPermission == .notDetermined || hasContinuedOnce
+    }
+
     /// QA hook: if launched with SAFECHECK_PHASE=areYouOK (etc.), start on that
     /// screen directly, so each screen can be tested without tapping through.
     /// E.g. xcrun simctl launch booted com.jimsdigitaljourney.SafeCheck \
@@ -137,6 +152,8 @@ final class SafeCheckViewModel: ObservableObject {
                 selectedContacts = Array(Contact.dummyTestList.prefix(2))
             case "okGuidance":
                 phase = .okGuidance
+            case "contactSelection":
+                phase = .contactSelection
             default:
                 break
             }
@@ -230,6 +247,9 @@ final class SafeCheckViewModel: ObservableObject {
     }
 
     func proceedToReady() {
+        // Mark that the user has continued at least once — this makes the
+        // "Why SafeCheck asks" notice reappear on later visits/restarts.
+        hasContinuedOnce = true
         // Show the one-time "ways to say I'm OK" note the first time the
         // user finishes picking contacts; after that, go straight to Ready.
         if !hasSeenOKGuidance {

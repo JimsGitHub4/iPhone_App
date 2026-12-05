@@ -2,6 +2,8 @@ import SwiftUI
 
 /// One-time note shown right after the user picks their contacts, informing
 /// them of the ways to say "I'm OK" during a check-in. Shown only once.
+/// One message at a time, auto-advancing every 4 seconds, with manual
+/// Next/Back stepping so the user can pace it themselves.
 struct OKGuidanceView: View {
     @EnvironmentObject var model: SafeCheckViewModel
 
@@ -17,25 +19,19 @@ struct OKGuidanceView: View {
                 .font(.title.bold())
                 .foregroundStyle(model.theme.primaryText)
 
-            Text("During a check-in alert, you can reply by:\n\n"
-                 + "• Tapping anywhere on the screen, or\n"
-                 + "• Pressing the Volume Up or Volume Down button, or\n"
-                 + "• Tapping the Home button (then coming back to the app).")
-                .font(.title3)
-                .multilineTextAlignment(.leading)
-                .foregroundStyle(model.theme.secondaryText)
+            // One message at a time, 4s auto-advance, manual Next/Back.
+            MessageCarouselView(
+                messages: [
+                    "Tap anywhere on the screen to say you're OK.",
+                    "Pick the phone up — motion tells us you're OK.",
+                    "Tap the Home button, then come back to the app."
+                ],
+                autoAdvanceSeconds: 4,
+                autoDismissSeconds: nil,   // stays until the user taps Got It
+                onDismiss: { model.dismissOKGuidance() }
+            )
 
             Spacer()
-
-            Button {
-                model.dismissOKGuidance()
-            } label: {
-                Text("Got It")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-            }
-            .buttonStyle(SCButtonStyle(filled: true, theme: model.theme))
         }
         .padding(24)
     }
