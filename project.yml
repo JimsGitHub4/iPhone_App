@@ -16,6 +16,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_NSContactsUsageDescription: "SafeCheck needs access to your contacts so you can choose who to notify if you don't reply to a check-in alert."
+        INFOPLIST_KEY_NSMotionUsageDescription: "SafeCheck uses motion to detect when you pick up your phone, so it can tell that you're OK during a check-in."
         PRODUCT_BUNDLE_IDENTIFIER: com.jimsdigitaljourney.SafeCheck
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.9"

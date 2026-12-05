@@ -16,6 +16,8 @@ struct ContentView: View {
                 WelcomeView()
             case .contactSelection:
                 ContactSelectionView()
+            case .okGuidance:
+                OKGuidanceView()
             case .ready:
                 ReadyView()
             case .countingDown:

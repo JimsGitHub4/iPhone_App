@@ -5,6 +5,7 @@ import SwiftUI
 enum AppPhase: Equatable {
     case welcome
     case contactSelection
+    case okGuidance     // one-time "ways to say I'm OK" note after contacts are picked
     case ready          // set up + run the check-in
     case countingDown   // timeout countdown is running
     case areYouOK       // "Are you OK?" window, waiting for the user to tap I'm OK
@@ -108,6 +109,13 @@ final class SafeCheckViewModel: ObservableObject {
     private var countdownTask: Task<Void, Never>?
     private var okWindowTask: Task<Void, Never>?
     private var strobeTask: Task<Void, Never>?
+    private var presenceSensor: PresenceSensor?
+
+    /// Whether the one-time "ways to say I'm OK" guidance has been shown.
+    var hasSeenOKGuidance: Bool {
+        get { UserDefaults.standard.bool(forKey: "hasSeenOKGuidance") }
+        set { UserDefaults.standard.set(newValue, forKey: "hasSeenOKGuidance") }
+    }
 
     /// QA hook: if launched with SAFECHECK_PHASE=areYouOK (etc.), start on that
     /// screen directly, so each screen can be tested without tapping through.
@@ -127,6 +135,8 @@ final class SafeCheckViewModel: ObservableObject {
             case "ready":
                 phase = .ready
                 selectedContacts = Array(Contact.dummyTestList.prefix(2))
+            case "okGuidance":
+                phase = .okGuidance
             default:
                 break
             }
@@ -220,6 +230,18 @@ final class SafeCheckViewModel: ObservableObject {
     }
 
     func proceedToReady() {
+        // Show the one-time "ways to say I'm OK" note the first time the
+        // user finishes picking contacts; after that, go straight to Ready.
+        if !hasSeenOKGuidance {
+            hasSeenOKGuidance = true
+            phase = .okGuidance
+        } else {
+            phase = .ready
+        }
+    }
+
+    /// Dismisses the one-time guidance note and proceeds to the Ready screen.
+    func dismissOKGuidance() {
         phase = .ready
     }
 
@@ -264,11 +286,13 @@ final class SafeCheckViewModel: ObservableObject {
         }
     }
 
-    /// User tapped "I'm OK" during the alert window.
+    /// User tapped "I'm OK" (or a physical signal fired) during the alert window.
     func confirmOK() {
         guard phase == .areYouOK else { return }
         okWindowTask?.cancel()
         strobeTask?.cancel()
+        presenceSensor?.stop()
+        presenceSensor = nil
         flashlight.setOn(false)
         // back to a fresh ready screen
         secondsRemaining = 0
@@ -278,6 +302,11 @@ final class SafeCheckViewModel: ObservableObject {
     private func enterAreYouOK() {
         phase = .areYouOK
         okWindowRemaining = okWindowSeconds
+        // Listen for any physical "I'm OK" signal: motion (pick-up), volume
+        // keys (handled by the view), or returning to the app (Home button).
+        presenceSensor?.stop()
+        presenceSensor = PresenceSensor { [weak self] in self?.confirmOK() }
+        presenceSensor?.start()
         // Strobe repeatedly during the whole "Are you OK?" window.
         // CRITICAL: only start the loop when the torch is available. On the
         // simulator there is no camera, so strobe() returns immediately — a
@@ -306,12 +335,16 @@ final class SafeCheckViewModel: ObservableObject {
     private func timeoutForAlert() {
         // no reply within the window — contacts are notified
         stopStrobe()
+        presenceSensor?.stop()
+        presenceSensor = nil
         flashlight.setOn(false)
         phase = .alerted
     }
 
     func dismissAlert() {
         stopTimers()
+        presenceSensor?.stop()
+        presenceSensor = nil
         flashlight.setOn(false)
         phase = .ready
     }
