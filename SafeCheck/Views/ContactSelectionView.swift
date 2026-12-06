@@ -4,6 +4,10 @@ import SwiftUI
 /// Shows the user's real iPhone contacts with a radio-style button beside
 /// each name (and its phone number). No search field — the list is the one
 /// and only way to select. Up to 3 selections; a 4th auto-replaces the oldest.
+///
+/// Layout: the title, "0 of 3 selected" counter, and Back/Continue row stay
+/// pinned; the middle (guidance card + contact list) scrolls so the taller
+/// carousel card never clips on small screens.
 struct ContactSelectionView: View {
     @EnvironmentObject var model: SafeCheckViewModel
     @State private var isLoading = true
@@ -26,23 +30,29 @@ struct ContactSelectionView: View {
             replacementBanner
             permissionBanner
 
-            // "Why SafeCheck asks" — shows on first load (permission not yet
-            // decided) and again after the user has continued / restarted.
-            // Auto-dismisses after 30s; Next/Back lets the user pace it.
-            if model.shouldShowShareGuidance {
-                shareAllGuidance
-            }
+            // Scrollable middle: guidance card + contact list. The carousel
+            // card sizes to its content (never clips); the list scrolls.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    // "Why SafeCheck asks" — shows on first load (permission
+                    // not yet decided) and again after the user has continued
+                    // / restarted. Auto-dismisses after 30s; Next/Back paces it.
+                    if model.shouldShowShareGuidance {
+                        shareAllGuidance
+                    }
 
-            switch model.contactsPermission {
-            case .notDetermined:
-                requestAccessButton
-            case .limited:
-                limitedNotice         // picked "Select Contacts" — nudge to expand
-                contactList
-            case .authorized:
-                contactList
-            case .denied:
-                deniedView
+                    switch model.contactsPermission {
+                    case .notDetermined:
+                        requestAccessButton
+                    case .limited:
+                        limitedNotice         // picked "Select Contacts" — nudge to expand
+                        contactList
+                    case .authorized:
+                        contactList
+                    case .denied:
+                        deniedView
+                    }
+                }
             }
 
             HStack {
@@ -91,8 +101,8 @@ struct ContactSelectionView: View {
     private var shareAllGuidance: some View {
         MessageCarouselView(
             messages: [
-                "When the iPhone asks how to share your contacts, choose “Allow” then “Share All Contacts.” That way you can pick any of your contacts to be notified.",
-                "You can change who to notify anytime — just come back to this screen and pick different contacts."
+                "When the iPhone asks, choose “Allow” then “Share All Contacts” so you can pick anyone to notify.",
+                "You can change who to notify anytime — come back here and pick different contacts."
             ],
             autoAdvanceSeconds: nil,      // manual stepping only
             autoDismissSeconds: 30        // frees the space after 30s
@@ -166,15 +176,14 @@ struct ContactSelectionView: View {
         .padding(.vertical, 24)
     }
 
-    /// The scrollable list of real contacts with radio-style selection.
+    /// The list of real contacts with radio-style selection. Plain VStack —
+    /// the outer ScrollView handles scrolling (no nested scroll views).
     private var contactList: some View {
-        ScrollView {
-            VStack(spacing: 10) {
-                ForEach(model.realContacts) { contact in
-                    ContactRow(contact: contact,
-                               selected: model.isSelected(contact)) {
-                        model.toggleContact(contact)
-                    }
+        VStack(spacing: 10) {
+            ForEach(model.realContacts) { contact in
+                ContactRow(contact: contact,
+                           selected: model.isSelected(contact)) {
+                    model.toggleContact(contact)
                 }
             }
         }

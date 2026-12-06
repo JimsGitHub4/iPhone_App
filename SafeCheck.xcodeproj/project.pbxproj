@@ -43,7 +43,7 @@
 		A61CB926394C96CEE7F93747 /* PresenceSensor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresenceSensor.swift; sourceTree = "<group>"; };
 		AC3125CF5DE78C4927B29452 /* VolumeKeyCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolumeKeyCaptureView.swift; sourceTree = "<group>"; };
 		C7640864821AF03E7A4B6348 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		C8D7A8C150F29B59ED093FF8 /* SafeCheck.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SafeCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C8D7A8C150F29B59ED093FF8 /* SafeCheck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SafeCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF59D79C4DB5558C30BBD963 /* Contact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Contact.swift; sourceTree = "<group>"; };
 		D26C993A7382B4A7B166202D /* ContactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsService.swift; sourceTree = "<group>"; };
 		DC3AEF0A8467F5B4047F42E8 /* ContactSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactSelectionView.swift; sourceTree = "<group>"; };
@@ -157,7 +157,6 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					E37813CC1A4840E424780DA4 = {
-						DevelopmentTeam = BFSR9Z48XA;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -228,7 +227,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = BFSR9Z48XA;
+				DEVELOPMENT_TEAM = LWY2DVD4FM;
 				ENABLE_APP_SANDBOX = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSContactsUsageDescription = "SafeCheck needs access to your contacts so you can choose who to notify if you don't reply to a check-in alert.";
@@ -317,7 +316,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = BFSR9Z48XA;
+				DEVELOPMENT_TEAM = LWY2DVD4FM;
 				ENABLE_APP_SANDBOX = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSContactsUsageDescription = "SafeCheck needs access to your contacts so you can choose who to notify if you don't reply to a check-in alert.";

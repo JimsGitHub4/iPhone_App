@@ -19,12 +19,13 @@ struct MessageCarouselView: View {
     var body: some View {
         if !dismissed {
             VStack(spacing: 14) {
-                // ---- Message area (large, so nothing clips) ----
+                // ---- Message area (sizes to its content, never clips) ----
                 Text(messages[currentIndex])
                     .font(.title3)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(model.theme.primaryText)
-                    .frame(maxWidth: .infinity, minHeight: 110)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
                     .id(currentIndex)
                     .transition(.opacity)
                     .animation(.easeInOut(duration: 0.25), value: currentIndex)
