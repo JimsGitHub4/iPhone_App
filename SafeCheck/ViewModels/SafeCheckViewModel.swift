@@ -110,6 +110,7 @@ final class SafeCheckViewModel: ObservableObject {
     private var okWindowTask: Task<Void, Never>?
     private var strobeTask: Task<Void, Never>?
     private var presenceSensor: PresenceSensor?
+    private var alertSound: AlertSoundController?
 
     /// Whether the one-time "ways to say I'm OK" guidance has been shown.
     var hasSeenOKGuidance: Bool {
@@ -313,6 +314,8 @@ final class SafeCheckViewModel: ObservableObject {
         strobeTask?.cancel()
         presenceSensor?.stop()
         presenceSensor = nil
+        alertSound?.stop()
+        alertSound = nil
         flashlight.setOn(false)
         // back to a fresh ready screen
         secondsRemaining = 0
@@ -327,6 +330,11 @@ final class SafeCheckViewModel: ObservableObject {
         presenceSensor?.stop()
         presenceSensor = PresenceSensor { [weak self] in self?.confirmOK() }
         presenceSensor?.start()
+        // Auditory alert: tri-tone -> vibration -> spoken "Are you OK?",
+        // repeating on an 8-second cycle for the whole window.
+        alertSound?.stop()
+        alertSound = AlertSoundController()
+        alertSound?.start()
         // Strobe repeatedly during the whole "Are you OK?" window.
         // CRITICAL: only start the loop when the torch is available. On the
         // simulator there is no camera, so strobe() returns immediately — a
@@ -357,6 +365,8 @@ final class SafeCheckViewModel: ObservableObject {
         stopStrobe()
         presenceSensor?.stop()
         presenceSensor = nil
+        alertSound?.stop()
+        alertSound = nil
         flashlight.setOn(false)
         phase = .alerted
     }
@@ -365,6 +375,8 @@ final class SafeCheckViewModel: ObservableObject {
         stopTimers()
         presenceSensor?.stop()
         presenceSensor = nil
+        alertSound?.stop()
+        alertSound = nil
         flashlight.setOn(false)
         phase = .ready
     }
