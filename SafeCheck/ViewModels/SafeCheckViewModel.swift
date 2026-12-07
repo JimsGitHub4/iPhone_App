@@ -123,6 +123,9 @@ final class SafeCheckViewModel: ObservableObject {
         private var alertSound: AlertSoundController?
         private var restartTask: Task<Void, Never>?
         private var dormantTask: Task<Void, Never>?
+        /// When the dormant auto-shutdown should fire (nil when not dormant).
+        /// Used to catch up if the app was backgrounded past the deadline.
+        private var dormantDeadline: Date?
 
     /// Whether the one-time "ways to say I'm OK" guidance has been shown.
     var hasSeenOKGuidance: Bool {
@@ -173,7 +176,7 @@ final class SafeCheckViewModel: ObservableObject {
                         case "restartPrompt":
                             phase = .restartPrompt
                         case "dormant":
-                            phase = .dormant
+                            declineRestart()   // QA: start the real dormant task
                         default:
                             break
             }
@@ -294,6 +297,8 @@ final class SafeCheckViewModel: ObservableObject {
     /// Turn the app off.
     func turnOff() {
         stopTimers()
+        dormantDeadline = nil
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
         flashlight.setOn(false)
         phase = .turnedOff
     }
@@ -369,6 +374,15 @@ final class SafeCheckViewModel: ObservableObject {
         restartTask?.cancel()
         restartTask = nil
         phase = .dormant
+        // Record the shutdown deadline so we can catch up if the app is
+        // backgrounded (Task.sleep freezes while suspended).
+        dormantDeadline = Date().addingTimeInterval(TimeInterval(dormantGraceSeconds))
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(dormantForegroundCheck),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
         dormantTask = Task { [weak self] in
             await Task.sleep(seconds: Double(self?.dormantGraceSeconds ?? 30))
             guard let self, self.phase == .dormant else { return }
@@ -376,10 +390,21 @@ final class SafeCheckViewModel: ObservableObject {
         }
     }
 
+    /// If the app was backgrounded past the dormant deadline, shut down as
+    /// soon as it returns to the foreground (the sleep task froze meanwhile).
+    @objc private func dormantForegroundCheck() {
+        guard phase == .dormant,
+              let deadline = dormantDeadline,
+              Date() >= deadline else { return }
+        turnOff()
+    }
+
     /// "Continue" from the dormant state — back to the Home (Ready) screen.
     func continueFromDormant() {
         dormantTask?.cancel()
         dormantTask = nil
+        dormantDeadline = nil
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
         phase = .ready
     }
 
