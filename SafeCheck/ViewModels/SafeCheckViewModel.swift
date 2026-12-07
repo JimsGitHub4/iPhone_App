@@ -292,10 +292,9 @@ final class SafeCheckViewModel: ObservableObject {
         stopTimers()
         secondsRemaining = Int(timeoutSeconds)
         phase = .countingDown
-        // run a one-off demonstration strobe while the timeout counts down
-        strobeTask = Task {
-            await flashlight.strobe(onSeconds: 1, offSeconds: 2.5, cycles: 4)
-        }
+        // NOTE: no strobe here — the light stays OFF during the Monitor
+        // period. The flash only runs during the "Are you OK?" window
+        // (see enterAreYouOK).
         countdownTask = Task { [weak self] in
             while let self, self.phase == .countingDown, self.secondsRemaining > 0 {
                 await Task.sleep(seconds: 1)
