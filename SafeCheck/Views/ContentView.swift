@@ -26,6 +26,12 @@ struct ContentView: View {
                 AreYouOKView()
             case .alerted:
                 AlertedView()
+            case .restartCountdown:
+                RestartCountdownView()
+            case .restartPrompt:
+                RestartPromptView()
+            case .dormant:
+                DormantView()
             case .turnedOff:
                 TurnedOffView()
             }

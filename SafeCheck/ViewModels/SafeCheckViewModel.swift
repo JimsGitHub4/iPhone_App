@@ -10,6 +10,9 @@ enum AppPhase: Equatable {
     case countingDown   // timeout countdown is running
     case areYouOK       // "Are you OK?" window, waiting for the user to tap I'm OK
     case alerted        // timeout elapsed, no reply -> contacts notified
+    case restartCountdown  // 2-min pause after "I'm OK" before asking to re-start
+    case restartPrompt     // "Do you want to Re-Start the Monitoring?" Yes/No
+    case dormant           // after "No": Continue / Turn Off App, 30s auto-shutdown
     case turnedOff
 }
 
@@ -98,19 +101,28 @@ final class SafeCheckViewModel: ObservableObject {
     @Published var selectedContacts: [Contact] = []
 
     // ---- Timeout / check-in ----
-    @Published var timeoutSeconds: Double = 30
-    @Published var secondsRemaining: Int = 0
-    @Published var okWindowRemaining: Int = 0
+        @Published var timeoutSeconds: Double = 30
+        @Published var secondsRemaining: Int = 0
+        @Published var okWindowRemaining: Int = 0
 
-    /// Configured "Are you OK?" reply window (seconds).
-    let okWindowSeconds = 30
+        /// Configured "Are you OK?" reply window (seconds).
+        let okWindowSeconds = 30
 
-    private let flashlight = FlashlightController.shared
-    private var countdownTask: Task<Void, Never>?
-    private var okWindowTask: Task<Void, Never>?
-    private var strobeTask: Task<Void, Never>?
-    private var presenceSensor: PresenceSensor?
-    private var alertSound: AlertSoundController?
+        // ---- Re-Start pause (after a valid "I'm OK") ----
+        /// 2-minute pause before asking whether to re-start the Monitor.
+        let restartPauseSeconds = 120
+        @Published var restartSecondsRemaining: Int = 0
+        /// 30s grace in the dormant state before the app shuts down on its own.
+        let dormantGraceSeconds = 30
+
+        private let flashlight = FlashlightController.shared
+        private var countdownTask: Task<Void, Never>?
+        private var okWindowTask: Task<Void, Never>?
+        private var strobeTask: Task<Void, Never>?
+        private var presenceSensor: PresenceSensor?
+        private var alertSound: AlertSoundController?
+        private var restartTask: Task<Void, Never>?
+        private var dormantTask: Task<Void, Never>?
 
     /// Whether the one-time "ways to say I'm OK" guidance has been shown.
     var hasSeenOKGuidance: Bool {
@@ -152,11 +164,18 @@ final class SafeCheckViewModel: ObservableObject {
                 phase = .ready
                 selectedContacts = Array(Contact.dummyTestList.prefix(2))
             case "okGuidance":
-                phase = .okGuidance
-            case "contactSelection":
-                phase = .contactSelection
-            default:
-                break
+                            phase = .okGuidance
+                        case "contactSelection":
+                            phase = .contactSelection
+                        case "restartCountdown":
+                            phase = .restartCountdown
+                            restartSecondsRemaining = restartPauseSeconds
+                        case "restartPrompt":
+                            phase = .restartPrompt
+                        case "dormant":
+                            phase = .dormant
+                        default:
+                            break
             }
         }
         if let theme = ProcessInfo.processInfo.environment["SAFECHECK_THEME"],
@@ -316,8 +335,51 @@ final class SafeCheckViewModel: ObservableObject {
         alertSound?.stop()
         alertSound = nil
         flashlight.setOn(false)
-        // back to a fresh ready screen
+        // A valid "I'm OK" starts a 2-minute pause, then asks whether to
+        // re-start the Monitor.
         secondsRemaining = 0
+        startRestartPause()
+    }
+
+    /// Begins the 2-minute pause after a valid "I'm OK" response.
+    private func startRestartPause() {
+        restartSecondsRemaining = restartPauseSeconds
+        phase = .restartCountdown
+        restartTask = Task { [weak self] in
+            while let self, self.phase == .restartCountdown, self.restartSecondsRemaining > 0 {
+                await Task.sleep(seconds: 1)
+                guard !Task.isCancelled else { return }
+                self.restartSecondsRemaining -= 1
+            }
+            guard let self, self.phase == .restartCountdown else { return }
+            self.phase = .restartPrompt
+        }
+    }
+
+    /// "Yes" — re-start the Monitor with the previously selected timeout.
+    func restartMonitor() {
+        restartTask?.cancel()
+        restartTask = nil
+        startCheckIn()
+    }
+
+    /// "No" — the app goes dormant: Continue / Turn Off App, with a 30s
+    /// auto-shutdown grace if the user does nothing.
+    func declineRestart() {
+        restartTask?.cancel()
+        restartTask = nil
+        phase = .dormant
+        dormantTask = Task { [weak self] in
+            await Task.sleep(seconds: Double(self?.dormantGraceSeconds ?? 30))
+            guard let self, self.phase == .dormant else { return }
+            self.turnOff()
+        }
+    }
+
+    /// "Continue" from the dormant state — back to the Home (Ready) screen.
+    func continueFromDormant() {
+        dormantTask?.cancel()
+        dormantTask = nil
         phase = .ready
     }
 
@@ -400,7 +462,11 @@ final class SafeCheckViewModel: ObservableObject {
     private func stopTimers() {
         countdownTask?.cancel()
         okWindowTask?.cancel()
+        restartTask?.cancel()
+        dormantTask?.cancel()
         countdownTask = nil
         okWindowTask = nil
+        restartTask = nil
+        dormantTask = nil
     }
 }

@@ -13,10 +13,12 @@
 		0ABC8B40F9F54C763C01AA5E /* OKGuidanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF223EE72BC8DA504D064A0A /* OKGuidanceView.swift */; };
 		0C93A9B8F69B1EE3094B866B /* MessageCarouselView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49BE6A4D8776FCA643973124 /* MessageCarouselView.swift */; };
 		21508748B0DD18AA34C397D6 /* ReadyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02D0A0E7CFD413308F12EB92 /* ReadyView.swift */; };
+		2EEA7F7A3B3BB93923BD5A77 /* RestartPromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1045D803FFA3871488B6613 /* RestartPromptView.swift */; };
 		5A669CA1E07F76C829360E14 /* ContactSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3AEF0A8467F5B4047F42E8 /* ContactSelectionView.swift */; };
 		77D8416B25B9E00C727B2102 /* FlashlightController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DD8D09571E89D7F0135436A /* FlashlightController.swift */; };
 		78F911E0DB08E33746665AA4 /* ContactsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26C993A7382B4A7B166202D /* ContactsService.swift */; };
 		8B83DC36223E385DE5E55C11 /* SCButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76C0B37E5444FA2E7C7237AB /* SCButtonStyle.swift */; };
+		8EC77DCE2753D107F7A03A9D /* RestartCountdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53775C40782A2D744F720D83 /* RestartCountdownView.swift */; };
 		945EA6DA31E46C6FB7BFF321 /* AreYouOKView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0190F8B3BD742E4DEA5D919C /* AreYouOKView.swift */; };
 		B8209901248585F12A960533 /* PresenceSensor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61CB926394C96CEE7F93747 /* PresenceSensor.swift */; };
 		BC1FCD94D833CCA4BE9F89D0 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80EC11EB86B4AD35F0045C63 /* WelcomeView.swift */; };
@@ -24,6 +26,7 @@
 		C60A62FE0EDE080BEC0523B9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C7640864821AF03E7A4B6348 /* Assets.xcassets */; };
 		C8EB027E4D79492C043EB339 /* SafeCheckApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32FA66A1178CD664DDF14A2F /* SafeCheckApp.swift */; };
 		D31642C3DA9FB41797CB718A /* TurnedOffView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D01BEADF6F0749E3B188B0 /* TurnedOffView.swift */; };
+		D346CFBEE91D82C3BC1B9F66 /* DormantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B84B01745406AA01C5D36E48 /* DormantView.swift */; };
 		DDD308219498D7443F4865BE /* CountdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67FFB9A5D28A9CECBA021E1C /* CountdownView.swift */; };
 		F06EE70E66E8AFD0E4D6AE24 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE890339EEA1C3414C5691E7 /* ContentView.swift */; };
 		FF40DFD976E4612D7D3791C7 /* AlertSoundController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B805B7B81387A5A05D10B87A /* AlertSoundController.swift */; };
@@ -36,6 +39,7 @@
 		10D01BEADF6F0749E3B188B0 /* TurnedOffView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnedOffView.swift; sourceTree = "<group>"; };
 		32FA66A1178CD664DDF14A2F /* SafeCheckApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeCheckApp.swift; sourceTree = "<group>"; };
 		49BE6A4D8776FCA643973124 /* MessageCarouselView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageCarouselView.swift; sourceTree = "<group>"; };
+		53775C40782A2D744F720D83 /* RestartCountdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestartCountdownView.swift; sourceTree = "<group>"; };
 		67FFB9A5D28A9CECBA021E1C /* CountdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownView.swift; sourceTree = "<group>"; };
 		76C0B37E5444FA2E7C7237AB /* SCButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SCButtonStyle.swift; sourceTree = "<group>"; };
 		80EC11EB86B4AD35F0045C63 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
@@ -44,11 +48,13 @@
 		A61CB926394C96CEE7F93747 /* PresenceSensor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresenceSensor.swift; sourceTree = "<group>"; };
 		AC3125CF5DE78C4927B29452 /* VolumeKeyCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolumeKeyCaptureView.swift; sourceTree = "<group>"; };
 		B805B7B81387A5A05D10B87A /* AlertSoundController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertSoundController.swift; sourceTree = "<group>"; };
+		B84B01745406AA01C5D36E48 /* DormantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DormantView.swift; sourceTree = "<group>"; };
 		C7640864821AF03E7A4B6348 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		C8D7A8C150F29B59ED093FF8 /* SafeCheck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SafeCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C8D7A8C150F29B59ED093FF8 /* SafeCheck.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SafeCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF59D79C4DB5558C30BBD963 /* Contact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Contact.swift; sourceTree = "<group>"; };
 		D26C993A7382B4A7B166202D /* ContactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsService.swift; sourceTree = "<group>"; };
 		DC3AEF0A8467F5B4047F42E8 /* ContactSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactSelectionView.swift; sourceTree = "<group>"; };
+		E1045D803FFA3871488B6613 /* RestartPromptView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestartPromptView.swift; sourceTree = "<group>"; };
 		EE890339EEA1C3414C5691E7 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		FF223EE72BC8DA504D064A0A /* OKGuidanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OKGuidanceView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -118,9 +124,12 @@
 				DC3AEF0A8467F5B4047F42E8 /* ContactSelectionView.swift */,
 				EE890339EEA1C3414C5691E7 /* ContentView.swift */,
 				67FFB9A5D28A9CECBA021E1C /* CountdownView.swift */,
+				B84B01745406AA01C5D36E48 /* DormantView.swift */,
 				49BE6A4D8776FCA643973124 /* MessageCarouselView.swift */,
 				FF223EE72BC8DA504D064A0A /* OKGuidanceView.swift */,
 				02D0A0E7CFD413308F12EB92 /* ReadyView.swift */,
+				53775C40782A2D744F720D83 /* RestartCountdownView.swift */,
+				E1045D803FFA3871488B6613 /* RestartPromptView.swift */,
 				76C0B37E5444FA2E7C7237AB /* SCButtonStyle.swift */,
 				10D01BEADF6F0749E3B188B0 /* TurnedOffView.swift */,
 				AC3125CF5DE78C4927B29452 /* VolumeKeyCaptureView.swift */,
@@ -160,6 +169,7 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					E37813CC1A4840E424780DA4 = {
+						DevelopmentTeam = BFSR9Z48XA;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -207,11 +217,14 @@
 				78F911E0DB08E33746665AA4 /* ContactsService.swift in Sources */,
 				F06EE70E66E8AFD0E4D6AE24 /* ContentView.swift in Sources */,
 				DDD308219498D7443F4865BE /* CountdownView.swift in Sources */,
+				D346CFBEE91D82C3BC1B9F66 /* DormantView.swift in Sources */,
 				77D8416B25B9E00C727B2102 /* FlashlightController.swift in Sources */,
 				0C93A9B8F69B1EE3094B866B /* MessageCarouselView.swift in Sources */,
 				0ABC8B40F9F54C763C01AA5E /* OKGuidanceView.swift in Sources */,
 				B8209901248585F12A960533 /* PresenceSensor.swift in Sources */,
 				21508748B0DD18AA34C397D6 /* ReadyView.swift in Sources */,
+				8EC77DCE2753D107F7A03A9D /* RestartCountdownView.swift in Sources */,
+				2EEA7F7A3B3BB93923BD5A77 /* RestartPromptView.swift in Sources */,
 				8B83DC36223E385DE5E55C11 /* SCButtonStyle.swift in Sources */,
 				C8EB027E4D79492C043EB339 /* SafeCheckApp.swift in Sources */,
 				069FC852F0BBC733DECDF66C /* SafeCheckViewModel.swift in Sources */,
@@ -231,7 +244,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = LWY2DVD4FM;
+				DEVELOPMENT_TEAM = BFSR9Z48XA;
 				ENABLE_APP_SANDBOX = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSContactsUsageDescription = "SafeCheck needs access to your contacts so you can choose who to notify if you don't reply to a check-in alert.";
@@ -320,7 +333,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = LWY2DVD4FM;
+				DEVELOPMENT_TEAM = BFSR9Z48XA;
 				ENABLE_APP_SANDBOX = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSContactsUsageDescription = "SafeCheck needs access to your contacts so you can choose who to notify if you don't reply to a check-in alert.";
