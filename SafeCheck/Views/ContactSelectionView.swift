@@ -19,7 +19,7 @@ struct ContactSelectionView: View {
                 .foregroundStyle(model.theme.primaryText)
 
             Text("Select 1–3 people from your contacts. If you don't reply to a "
-                 + "check-in alert, they'll be asked to check in on you.")
+                 + "monitor alert, they'll be asked to check in on you.")
                 .font(.subheadline)
                 .foregroundStyle(model.theme.secondaryText)
 

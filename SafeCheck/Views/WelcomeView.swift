@@ -16,7 +16,7 @@ struct WelcomeView: View {
                 .font(.system(size: 44, weight: .heavy))
                 .foregroundStyle(model.theme.primaryText)
 
-            Text("A reassuring check-in companion.")
+            Text("A reassuring monitor companion.")
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(model.theme.secondaryText)

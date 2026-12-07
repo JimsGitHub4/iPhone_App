@@ -7,7 +7,7 @@ struct CountdownView: View {
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            Text("Check-In Active")
+            Text("Monitor Active")
                 .font(.title2.bold())
                 .foregroundStyle(model.theme.primaryText)
             Text("Keep going — you're doing fine.")

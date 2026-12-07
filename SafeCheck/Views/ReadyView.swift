@@ -19,10 +19,10 @@ struct ReadyView: View {
 
             // ---- Check-in timeout slider ----
             VStack(spacing: 8) {
-                Text("Check-in timeout: \(Int(model.timeoutSeconds))s")
+                Text("Monitor timeout: \(Int(model.timeoutSeconds))s")
                     .font(.title3.bold())
                     .foregroundStyle(model.theme.primaryText)
-                Text("Starts when you press \"Start Check-In\".")
+                Text("Starts when you press \"Start Monitor\".")
                     .font(.caption)
                     .foregroundStyle(model.theme.secondaryText)
                 Slider(value: $model.timeoutSeconds, in: 10...60, step: 1)
@@ -52,7 +52,7 @@ struct ReadyView: View {
             Button {
                 model.startCheckIn()
             } label: {
-                Text("Start Check-In")
+                Text("Start Monitor")
                     .font(.title3.bold())
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
