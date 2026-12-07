@@ -109,8 +109,8 @@ final class SafeCheckViewModel: ObservableObject {
         let okWindowSeconds = 30
 
         // ---- Re-Start pause (after a valid "I'm OK") ----
-        /// 2-minute pause before asking whether to re-start the Monitor.
-        let restartPauseSeconds = 120
+        /// 30-second pause before asking whether to re-start the Monitor.
+        let restartPauseSeconds = 30
         @Published var restartSecondsRemaining: Int = 0
         /// 30s grace in the dormant state before the app shuts down on its own.
         let dormantGraceSeconds = 30
