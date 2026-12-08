@@ -50,7 +50,7 @@ struct ReadyView: View {
 
             // ---- Start ----
             Button {
-                model.startCheckIn()
+                model.startMonitor()
             } label: {
                 Text("Start Monitor")
                     .font(.title3.bold())

@@ -115,6 +115,19 @@ final class SafeCheckViewModel: ObservableObject {
         /// 30s grace in the dormant state before the app shuts down on its own.
         let dormantGraceSeconds = 30
 
+        // ---- Auto-restart cap (Option A) ----
+        /// Max consecutive automatic Monitor restarts per manual start. Once a
+        /// full run reaches this cap, the restart prompt's default flips from
+        /// "Yes" (restart) to "stand down" — breaking the silent loop.
+        let restartAutoCap = 1
+        /// Seconds the restart prompt waits, with no user choice, before it
+        /// auto-selects the current default.
+        let restartDefaultSeconds = 30
+        /// Counts auto-selected "Yes" restarts since the last manual Start.
+        @Published var consecAutoRestarts = 0
+        private var restartDefaultTask: Task<Void, Never>?
+        private var restartDefaultDeadline: Date?
+
         private let flashlight = FlashlightController.shared
         private var countdownTask: Task<Void, Never>?
         private var okWindowTask: Task<Void, Never>?
@@ -175,6 +188,13 @@ final class SafeCheckViewModel: ObservableObject {
                             restartSecondsRemaining = restartPauseSeconds
                         case "restartPrompt":
                             phase = .restartPrompt
+                            // start the auto-default timer so the QA screen
+                            // actually auto-selects after the window
+                            startRestartDefaultTimer()
+                        case "restartPromptAtCap":
+                            consecAutoRestarts = restartAutoCap   // simulate cap reached
+                            phase = .restartPrompt
+                            startRestartDefaultTimer()
                         case "dormant":
                             declineRestart()   // QA: start the real dormant task
                         default:
@@ -358,19 +378,82 @@ final class SafeCheckViewModel: ObservableObject {
             }
             guard let self, self.phase == .restartCountdown else { return }
             self.phase = .restartPrompt
+            // Show Yes/No AND start the auto-default timer. If the user does
+            // nothing for `restartDefaultSeconds`, the current default is
+            // auto-selected (Yes while under the cap, stand-down at the cap).
+            self.startRestartDefaultTimer()
         }
     }
 
+    /// Starts the restart-prompt auto-default timer (with a deadline so the
+    /// default still fires correctly if the app was backgrounded).
+    private func startRestartDefaultTimer() {
+        cancelRestartDefaultTimer()
+        restartDefaultDeadline = Date().addingTimeInterval(TimeInterval(restartDefaultSeconds))
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(restartDefaultForegroundCheck),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
+        restartDefaultTask = Task { [weak self] in
+            await Task.sleep(seconds: Double(self?.restartDefaultSeconds ?? 30))
+            guard let self, self.phase == .restartPrompt else { return }
+            self.autoSelectRestartDefault()
+        }
+    }
+
+    /// If the app was backgrounded past the restart-default deadline, apply
+    /// the default as soon as it returns to the foreground.
+    @objc private func restartDefaultForegroundCheck() {
+        guard phase == .restartPrompt,
+              let deadline = restartDefaultDeadline,
+              Date() >= deadline else { return }
+        autoSelectRestartDefault()
+    }
+
+    /// Auto-selects the prompt's current default: "Yes" (restart) while under
+    /// the cap, or "stand down" (dormant) once the cap is reached.
+    private func autoSelectRestartDefault() {
+        guard phase == .restartPrompt else { return }
+        if consecAutoRestarts < restartAutoCap {
+            consecAutoRestarts += 1
+            restart(auto: true)
+        } else {
+            declineRestart()
+        }
+    }
+
+    private func cancelRestartDefaultTimer() {
+        restartDefaultTask?.cancel()
+        restartDefaultTask = nil
+        restartDefaultDeadline = nil
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
     /// "Yes" — re-start the Monitor with the previously selected timeout.
-    func restartMonitor() {
+    /// `auto` marks a silent auto-selected default; manual Yes resets the cap.
+    func restart(auto: Bool = false) {
+        cancelRestartDefaultTimer()
         restartTask?.cancel()
         restartTask = nil
+        if !auto {
+            consecAutoRestarts = 0   // explicit user choice resets the chain
+        }
+        startCheckIn()
+    }
+
+    /// Manual "Start Monitor" from the Ready screen — a fresh start resets the
+    /// auto-restart counter.
+    func startMonitor() {
+        consecAutoRestarts = 0
         startCheckIn()
     }
 
     /// "No" — the app goes dormant: Continue / Turn Off App, with a 30s
     /// auto-shutdown grace if the user does nothing.
     func declineRestart() {
+        cancelRestartDefaultTimer()   // stop any pending auto-default
         restartTask?.cancel()
         restartTask = nil
         phase = .dormant

@@ -35,7 +35,7 @@ struct RestartPromptView: View {
                 .buttonStyle(SCButtonStyle(filled: false, theme: model.theme))
 
                 Button {
-                    model.restartMonitor()
+                    model.restart()
                 } label: {
                     Text("Yes")
                         .font(.headline)
@@ -45,8 +45,24 @@ struct RestartPromptView: View {
                 .buttonStyle(SCButtonStyle(filled: true, theme: model.theme))
             }
 
+            // Tells the user which choice will be auto-selected if they do
+            // nothing for the default window. Flips to "pausing" once the
+            // auto-restart cap is reached (breaks the silent loop).
+            Text(defaultHint)
+                .font(.caption)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(model.theme.secondaryText)
+
             Spacer()
         }
         .padding(24)
+    }
+
+    private var defaultHint: String {
+        let seconds = model.restartDefaultSeconds
+        if model.consecAutoRestarts >= model.restartAutoCap {
+            return "If you don't choose, monitoring will pause automatically in \(seconds)s."
+        }
+        return "If you don't choose, the Monitor will re-start automatically in \(seconds)s."
     }
 }
